@@ -28,7 +28,7 @@ const LINKS = {
 </style>
 </head>
 <body class="min-h-screen flex flex-col">
-<!-- فتحة BiLab رقم 5: نقط مبعثرة على الشاشة بتتجمع في أماكنها وتكوّن الكلمة، وبعدها الخطوط الرفيعة بتوصل بينها، ثم الألواح بتنفتح -->
+<!-- فتحة BiLab رقم 5 (خطوط عريضة - شكل 4): نقط مبعثرة بتتجمع وتكوّن الكلمة، وبعدها النقط نفسها بتكبر وتبقى خطوط عريضة، ثم الألواح بتنفتح -->
 <style>
 .bl5{position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;overflow:hidden}
 .bl5 .pn{position:fixed;left:0;width:100vw;height:50vh;background:#0b0f19;transition:transform .9s cubic-bezier(.77,0,.175,1);will-change:transform}
@@ -37,10 +37,13 @@ const LINKS = {
 .bl5-svg{position:fixed;inset:0;width:100vw;height:100vh;z-index:10000;filter:drop-shadow(0 0 4px rgba(34,211,238,.7));transition:opacity .3s ease}
 .bl5.open .bl5-svg{opacity:0}
 .bl5.done{display:none}
-.bl5-svg .ln{fill:none;stroke:url(#bl5g);stroke-width:1.2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease 1.4s}
-.bl5-svg .dt{opacity:0;transition:transform 1.5s cubic-bezier(.22,1,.36,1),opacity .5s ease}
+.bl5-svg .ln{fill:none;stroke:url(#bl5g);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .7s ease 1.4s}
+.bl5-svg .dt{opacity:0;transform-box:fill-box;transform-origin:center;transition:transform 1.5s cubic-bezier(.22,1,.36,1),opacity .5s ease}
+.bl5.fat .bl5-svg .dt{transform:scale(var(--gs2,var(--gs,1)))!important;transition:transform 1.0s cubic-bezier(.22,1,.36,1) var(--d,0s)}
+.bl5.settle .bl5-svg .dt{transform:scale(var(--gs,1))!important}
 .bl5.go .bl5-svg .dt{opacity:1;transform:none!important}
 .bl5.go .bl5-svg .ln{stroke-dashoffset:0}
+.bl5-svg{filter:drop-shadow(0 0 9px rgba(34,211,238,.9))!important}
 </style>
 <div class="bl5" id="bl5"><div class="pn pn-t"></div><div class="pn pn-b"></div></div>
 <script>
@@ -60,21 +63,24 @@ const LINKS = {
     var unit=Math.min(W*0.84/16,H*0.34/5), ox=cx-8*unit, oy=cy-2.5*unit;
     var mk=function(t,at){var e=document.createElementNS(NS,t);for(var k in at)e.setAttribute(k,at[k]);svg.appendChild(e);return e;};
     var X=function(g,q){return ox+(g.x+q[0])*unit;},Y=function(q){return oy+q[1]*unit;};
-    var seed=11,rnd=function(){return (seed=(seed*16807)%2147483647)/2147483647;};
-    G.forEach(function(g){g.p.forEach(function(pts){
+    var SW=Math.max(4,unit*0.4); pre.style.setProperty('--gs2',(1*SW/2/Math.max(1.2,unit*0.035)).toFixed(2)); pre.style.setProperty('--gs',(SW/2/Math.max(1.2,unit*0.035)).toFixed(2)); var seed=11,rnd=function(){return (seed=(seed*16807)%2147483647)/2147483647;};
+    var cnt=0,lc=0;
+    G.forEach(function(g,gi){g.p.forEach(function(pts){
       var d=pts.map(function(q,k){return (k?'L':'M')+X(g,q).toFixed(1)+' '+Y(q).toFixed(1);}).join(' ');
-      mk('path',{d:d,pathLength:1,class:'ln'});
+      var pl=mk('path',{d:d,pathLength:1,class:'ln','stroke-width':SW.toFixed(1)}); lc++;
+      
       for(var i=0;i<pts.length-1;i++){var a=pts[i],b=pts[i+1],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/0.5));
         for(var k=(i?1:0);k<=n;k++){var px=a[0]+(b[0]-a[0])*k/n,py=a[1]+(b[1]-a[1])*k/n,x=X(g,[px,py]),y=Y([px,py]),big=(k===0||k===n);
           var c=mk('circle',{cx:x.toFixed(1),cy:y.toFixed(1),r:big?Math.max(2.2,unit*0.07):Math.max(1.2,unit*0.035),fill:big?'#67e8f9':'#34d399',class:'dt'});
-          c.style.transform='translate('+((rnd()-0.5)*W*1.2).toFixed(0)+'px,'+((rnd()-0.5)*H*1.2).toFixed(0)+'px)';}}
+          c.style.setProperty('--d','0'+'s'); c.style.transform='translate('+((rnd()-0.5)*W*1.2).toFixed(0)+'px,'+((rnd()-0.5)*H*1.2).toFixed(0)+'px)';}}
     });});
     pre.appendChild(svg);
   }catch(e){}
   var go=function(){
     setTimeout(function(){pre.classList.add('go');},200);
-    setTimeout(function(){pre.classList.add('open');},2800);
-    setTimeout(function(){pre.classList.add('done');},3750);
+    setTimeout(function(){pre.classList.add('fat');},1700);
+    setTimeout(function(){pre.classList.add('open');},3200);
+    setTimeout(function(){pre.classList.add('done');},4150);
   };
   if(document.readyState==='complete') go(); else window.addEventListener('load',go);
 })();
